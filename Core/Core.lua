@@ -66,6 +66,10 @@ ns.DEFAULTS = {
 	-- text: health / status
 	healthText = "none", infoFont = "standard", textSize = 9, infoOutline = "none", infoShadow = true,
 	infoAnchor = "BELOWNAME", infoX = 0, infoY = 0, infoColor = { 0.85, 0.85, 0.85 }, titleSize = 11,
+	-- text: status (dead / ghost / offline)
+	statusFont = "standard", statusSize = 9, statusOutline = "none", statusShadow = true,
+	statusAnchor = "CENTER", statusX = 0, statusY = 0, statusColor = { 0.85, 0.85, 0.85 },
+	rangeMode = "auto",
 	-- auras
 	buffMax = 3, buffSize = 11, buffOnlyMine = true, debuffMax = 3, debuffSize = 11,
 	dispelMax = 3, dispelSize = 12, showCooldown = true, showStacks = true, dispelGlow = true,
@@ -89,6 +93,7 @@ for k in ([[scale posX posY layout orient frameW frameH spacing perColumn sortBy
 	texture healthColor bgAlpha powerMode powerH fadeOut showRole showDps
 	nameFont nameSize nameOutline nameShadow nameAnchor nameX nameY nameColor nameCustom
 	healthText infoFont textSize infoOutline infoShadow infoAnchor infoX infoY infoColor titleSize
+	statusFont statusSize statusOutline statusShadow statusAnchor statusX statusY statusColor
 	stackSize auraAvoidPower buffAnchor buffGrow buffX buffY debuffAnchor debuffGrow debuffX debuffY dispelAnchor dispelGrow dispelX dispelY
 	buffMax buffSize buffOnlyMine debuffMax debuffSize dispelMax dispelSize showCooldown showStacks dispelGlow
 	showMarkers showLeader showReady showAggro showSelection iconSize]]):gmatch("%S+") do ns.SCOPED[k] = true end

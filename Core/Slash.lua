@@ -19,6 +19,14 @@ SlashCmdList["RETAILRAIDFRAMES"] = function(msg)
 		ns.Set("posX", ns.DEFAULTS.posX, "raid"); ns.Set("posY", ns.DEFAULTS.posY, "raid")
 		ns.Set("posX", ns.PARTY_DEFAULTS.posX or ns.DEFAULTS.posX, "party"); ns.Set("posY", ns.PARTY_DEFAULTS.posY or ns.DEFAULTS.posY, "party")
 		say(L["Position reset."])
+	elseif msg == "range" then
+		for _, u in ipairs({ "target", "party1", "raid1", "raid2", "raid3" }) do
+			if UnitExists(u) then
+				local a, b = UnitInRange and UnitInRange(u)
+				say(string.format("%s %s: UnitInRange=%s,%s  CheckInteract(28yd)=%s  connected=%s", u, UnitName(u) or "?",
+					tostring(a), tostring(b), tostring(CheckInteractDistance and CheckInteractDistance(u, 4)), tostring(UnitIsConnected(u))))
+			end
+		end
 	else
 		say("/rrf, /rrf test, /rrf lock, /rrf reset")
 	end

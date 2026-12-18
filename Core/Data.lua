@@ -60,8 +60,31 @@ function D.QueryRange(unit, d)
 	if UnitIsUnit(unit, "player") then
 		d.inRange = true
 	else
-		local inRange, checked = UnitInRange(unit)
-		d.inRange = not (checked and not inRange)
+		-- 3.3.5a: UnitInRange returns ONE value (true/false, nil for units outside the group);
+		-- later clients add a second "checked" value. Support both.
+		if not UnitIsConnected(unit) then
+			d.inRange = true
+			return
+		end
+		local mode = ns.Get and ns.Get("rangeMode") or "auto"
+		local ok = true
+		if mode ~= "distance" and UnitInRange then
+			local inRange, checked = UnitInRange(unit)
+			if checked ~= nil then
+				ok = not (checked and not inRange)
+			elseif inRange then
+				ok = true
+			else
+				-- 3.3.5a returns nil (not false) for group members that are out of range;
+				-- units outside the group (target, ...) are never faded
+				ok = not (UnitInParty(unit) or UnitInRaid(unit))
+			end
+		end
+		if ok and mode ~= "auto" and CheckInteractDistance then
+			-- 28 yards (follow distance); only meaningful for visible units
+			ok = CheckInteractDistance(unit, 4) and true or false
+		end
+		d.inRange = ok
 	end
 end
 

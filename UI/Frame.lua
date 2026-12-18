@@ -1,5 +1,6 @@
 -- Retail Raid Frames: compact unit frame (retail look), works for real units and mock data
 local ADDON, ns = ...
+local L = ns.L
 local F = {}
 ns.Frame = F
 local function G(btn, key) return ns.Get(key, btn.ctx) end
@@ -227,6 +228,7 @@ function F.Setup(btn)
 	btn.fg:SetFrameLevel(lvl + 4)
 
 	btn.nameText = Text(btn.fg, "OVERLAY")
+	btn.hpText = Text(btn.fg, "OVERLAY")
 	btn.statusText = Text(btn.fg, "OVERLAY")
 	btn.roleIcon = btn.fg:CreateTexture(nil, "OVERLAY")
 	btn.roleIcon:SetTexture(ROLE_ICON)
@@ -310,7 +312,8 @@ end
 local OUTLINE = { none = "", outline = "OUTLINE", thick = "THICKOUTLINE" }
 
 local function StyleText(btn, fs, prefix)
-	fs:SetFont(F.FontPath(G(btn, prefix .. "Font")), G(btn, prefix == "name" and "nameSize" or "textSize"), OUTLINE[G(btn, prefix .. "Outline")] or "")
+	local sizeKey = (prefix == "name" and "nameSize") or (prefix == "status" and "statusSize") or "textSize"
+	fs:SetFont(F.FontPath(G(btn, prefix .. "Font")), G(btn, sizeKey), OUTLINE[G(btn, prefix .. "Outline")] or "")
 	if G(btn, prefix .. "Shadow") then fs:SetShadowOffset(1, -1) else fs:SetShadowOffset(0, 0) end
 end
 
@@ -340,11 +343,13 @@ function F.Apply(btn)
 	btn.health:SetStatusBarTexture(tex)
 	btn.power:SetStatusBarTexture(tex)
 	StyleText(btn, btn.nameText, "name")
-	StyleText(btn, btn.statusText, "info")
+	StyleText(btn, btn.hpText, "info")
+	StyleText(btn, btn.statusText, "status")
 	local nameAnchor = G(btn, "nameAnchor")
 	local roleShift = (G(btn, "showRole") and nameAnchor:find("LEFT")) and 12 or 0
 	PlaceText(btn.nameText, btn, nameAnchor, G(btn, "nameX") + roleShift, G(btn, "nameY"))
-	PlaceText(btn.statusText, btn, G(btn, "infoAnchor"), G(btn, "infoX"), G(btn, "infoY"), btn.nameText)
+	PlaceText(btn.hpText, btn, G(btn, "infoAnchor"), G(btn, "infoX"), G(btn, "infoY"), btn.nameText)
+	PlaceText(btn.statusText, btn, G(btn, "statusAnchor"), G(btn, "statusX"), G(btn, "statusY"), btn.nameText)
 	local isz = G(btn, "iconSize")
 	btn.roleIcon:SetWidth(isz - 2); btn.roleIcon:SetHeight(isz - 2)
 	btn.roleIcon:ClearAllPoints(); btn.roleIcon:SetPoint("TOPLEFT", btn, "TOPLEFT", 3, -3)
@@ -411,19 +416,25 @@ function F.PaintHealth(btn, d)
 		btn.nameText:SetTextColor(1, 1, 1)
 	end
 
-	-- status / health text
+	-- status text (offline / ghost / dead) and health text are separate elements
+	local status = ""
+	if off then status = L["Offline"]
+	elseif d.ghost then status = L["Ghost"]
+	elseif d.dead then status = L["Dead"] end
+	btn.statusText:SetText(status)
+	local sc = G(btn, "statusColor")
+	btn.statusText:SetTextColor(sc[1], sc[2], sc[3])
+
 	local mode, text = G(btn, "healthText"), ""
-	if off then text = PLAYER_OFFLINE or "Offline"
-	elseif d.ghost then text = GHOST or "Ghost"
-	elseif d.dead then text = DEAD or "Dead"
+	if status ~= "" or not d.hpmax or d.hpmax <= 0 then text = ""
 	elseif mode == "percent" then text = math.floor(d.hp / d.hpmax * 100 + 0.5) .. "%"
 	elseif mode == "deficit" then
 		local def = d.hpmax - d.hp
 		text = def > 0 and ("-" .. Abbrev(def)) or ""
 	elseif mode == "current" then text = Abbrev(d.hp) end
-	btn.statusText:SetText(text)
+	btn.hpText:SetText(text)
 	local ic = G(btn, "infoColor")
-	btn.statusText:SetTextColor(ic[1], ic[2], ic[3])
+	btn.hpText:SetTextColor(ic[1], ic[2], ic[3])
 end
 
 function F.PaintPower(btn, d)
@@ -537,6 +548,7 @@ local function Clear(btn)
 	btn.cur = nil
 	btn.nameText:SetText("")
 	btn.statusText:SetText("")
+	btn.hpText:SetText("")
 	btn.health:SetValue(0)
 	btn.heal:Hide()
 	btn.roleIcon:Hide(); btn.marker:Hide(); btn.leader:Hide(); btn.readyIcon:Hide()
