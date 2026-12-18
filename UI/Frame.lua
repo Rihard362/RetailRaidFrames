@@ -470,7 +470,13 @@ function F.PaintIcons(btn, d)
 	end
 	-- leader / assistant
 	if G(btn, "showLeader") and (d.leader or d.assist) then
-		btn.leader:SetTexture(d.leader and "Interface\\GroupFrame\\UI-Group-LeaderIcon" or "Interface\\GroupFrame\\UI-GROUP-AssistantIcon")
+		if d.guide then
+			btn.leader:SetTexture("Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES")
+			btn.leader:SetTexCoord(0, 0.296875, 0.015625, 0.3125)
+		else
+			btn.leader:SetTexture(d.leader and "Interface\\GroupFrame\\UI-Group-LeaderIcon" or "Interface\\GroupFrame\\UI-GROUP-AssistantIcon")
+			btn.leader:SetTexCoord(0, 1, 0, 1)
+		end
 		btn.leader:Show()
 	else
 		btn.leader:Hide()

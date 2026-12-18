@@ -104,6 +104,8 @@ function D.QueryFlags(unit, d)
 	else
 		d.leader = UnitIsPartyLeader(unit) and true or false
 	end
+	-- in a Dungeon Finder group the leader is shown as the green "guide" flag, not the crown
+	d.guide = d.leader and HasLFGRestrictions and HasLFGRestrictions() and true or false
 end
 
 ---------------------------------------------------------------- auras
