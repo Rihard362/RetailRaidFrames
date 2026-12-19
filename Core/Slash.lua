@@ -19,6 +19,22 @@ SlashCmdList["RETAILRAIDFRAMES"] = function(msg)
 		ns.Set("posX", ns.DEFAULTS.posX, "raid"); ns.Set("posY", ns.DEFAULTS.posY, "raid")
 		ns.Set("posX", ns.PARTY_DEFAULTS.posX or ns.DEFAULTS.posX, "party"); ns.Set("posY", ns.PARTY_DEFAULTS.posY or ns.DEFAULTS.posY, "party")
 		say(L["Position reset."])
+	elseif msg == "leader" then
+		say(string.format("HasLFGRestrictions=%s  GetPartyLeaderIndex=%s  IsPartyLeader=%s  raid=%s",
+			tostring(HasLFGRestrictions and HasLFGRestrictions()), tostring(GetPartyLeaderIndex and GetPartyLeaderIndex()),
+			tostring(IsPartyLeader and IsPartyLeader()), tostring(GetNumRaidMembers and GetNumRaidMembers())))
+		local units = { "player" }
+		for i = 1, 4 do units[#units + 1] = "party" .. i end
+		for i = 1, 40 do units[#units + 1] = "raid" .. i end
+		for _, u in ipairs(units) do
+			if UnitExists(u) then
+				local idx = UnitInRaid and UnitInRaid(u)
+				local rank = idx and select(2, GetRaidRosterInfo(idx + 1))
+				say(string.format("%s %s: UnitIsPartyLeader=%s  raidRank=%s  role=%s", u, UnitName(u) or "?",
+					tostring(UnitIsPartyLeader and UnitIsPartyLeader(u)), tostring(rank),
+					tostring(UnitGroupRolesAssigned and UnitGroupRolesAssigned(u))))
+			end
+		end
 	elseif msg == "range" then
 		for _, u in ipairs({ "target", "party1", "raid1", "raid2", "raid3" }) do
 			if UnitExists(u) then

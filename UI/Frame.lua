@@ -35,25 +35,45 @@ local function LSM()
 	return LibStub and LibStub("LibSharedMedia-3.0", true)
 end
 
+-- statusbar textures shipped with the addon (Media\\Textures): usable without LibSharedMedia
+local BUNDLED = {
+	Aluminium = "tga", Armory = "tga", BantoBar = "tga", Flat = "tga", Gloss = "tga", Graphite = "tga", Grid = "tga",
+	Healbot = "tga", LiteStep = "tga", Minimalist = "tga", Otravi = "tga", Outline = "tga", Round = "tga",
+	Serenity = "tga", Smooth = "tga", TukTex = "tga", TWWBar = "blp",
+}
+local BUNDLED_ORDER = { "Minimalist", "Aluminium", "Armory", "BantoBar", "Flat", "Gloss", "Graphite", "Grid", "Healbot",
+	"LiteStep", "Otravi", "Outline", "Round", "Serenity", "Smooth", "TukTex", "TWWBar" }
+local function bundledPath(name)
+	local ext = BUNDLED[name]
+	return ext and ("Interface\\AddOns\\" .. ADDON .. "\\Media\\Textures\\" .. name .. "." .. ext)
+end
+
 function F.TextureKeys()
-	local keys = {}
+	local keys, seen = {}, {}
 	for _, k in ipairs(BUILTIN_ORDER) do keys[#keys + 1] = k end
+	for _, name in ipairs(BUNDLED_ORDER) do keys[#keys + 1] = "tex:" .. name; seen[name] = true end
 	local lsm = LSM()
 	if lsm then
-		for _, name in ipairs(lsm:List("statusbar")) do keys[#keys + 1] = "lsm:" .. name end
+		for _, name in ipairs(lsm:List("statusbar")) do
+			if not seen[name] then keys[#keys + 1] = "lsm:" .. name end
+		end
 	end
 	return keys
 end
 function F.TextureLabel(key)
-	if key:sub(1, 4) == "lsm:" then return key:sub(5) end
+	if key:sub(1, 4) == "lsm:" or key:sub(1, 4) == "tex:" then return key:sub(5) end
 	return ns.L["tex_" .. key]
 end
 function F.TexturePath(key)
 	if BUILTIN[key] then return BUILTIN[key] end
-	if key and key:sub(1, 4) == "lsm:" then
-		local lsm = LSM()
-		local p = lsm and lsm:Fetch("statusbar", key:sub(5), true)
-		if p then return p end
+	if key and (key:sub(1, 4) == "lsm:" or key:sub(1, 4) == "tex:") then
+		local name = key:sub(5)
+		if key:sub(1, 4) == "lsm:" then
+			local lsm = LSM()
+			local p = lsm and lsm:Fetch("statusbar", name, true)
+			if p then return p end
+		end
+		return bundledPath(name) or WHITE
 	end
 	return WHITE
 end
@@ -469,8 +489,8 @@ function F.PaintIcons(btn, d)
 		btn.marker:Hide()
 	end
 	-- leader / assistant
-	if G(btn, "showLeader") and (d.leader or d.assist) then
-		if d.guide then
+	if G(btn, "showLeader") and (d.leader or d.guide or d.assist) then
+		if d.guide and not d.leader then
 			btn.leader:SetTexture("Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES")
 			btn.leader:SetTexCoord(0, 0.296875, 0.015625, 0.3125)
 		else

@@ -1,0 +1,18 @@
+Status bar textures bundled with Retail Raid Frames
+===================================================
+
+Aluminium, Armory, BantoBar, Flat, Gloss, Graphite, Grid, Healbot, LiteStep, Minimalist,
+Otravi, Outline, Round, Serenity, Smooth, TukTex, TWWBar
+
+These are widely used community status bar textures. Most of them are the standard set
+distributed with the SharedMedia / LibSharedMedia-3.0 addons for World of Warcraft.
+They were NOT created by the author of Retail Raid Frames, and every texture remains the
+property of its original author (for example the authors of the Otravi, Banto, Healbot,
+Tukui and other addons these textures come from).
+
+No licence text was found for individual files, so they are included here only so that the
+addon looks the same with and without LibSharedMedia. If you are the author of one of these
+textures and want it credited differently or removed, please open an issue in the
+repository and it will be handled promptly.
+
+Retail Raid Frames' own code is not covered by these terms.

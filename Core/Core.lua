@@ -55,24 +55,24 @@ ns.DEFAULTS = {
 	enabled = true, partyStyle = true, hideBlizzParty = true, showSolo = false,
 	showManager = true, locked = false, scale = 1, posX = 60, posY = 520, showUnitBorder = true,
 	-- layout
-	layout = "groups", orient = "vertical", frameW = 72, frameH = 36, spacing = 1,
-	perColumn = 5, sortBy = "GROUP", partySort = "INDEX", style = "default", showTitles = true, showPanel = true, panelAlpha = 0.6,
+	layout = "combined", orient = "vertical", frameW = 102, frameH = 46, spacing = 1,
+	perColumn = 10, sortBy = "ROLE", partySort = "ROLE", style = "default", showTitles = true, showPanel = false, panelAlpha = 0.6,
 	-- appearance
-	texture = "flat", healthColor = "class", bgAlpha = 0.6, powerMode = "healer", powerH = 4,
-	fadeOut = 0.55, showRole = true, showDps = false,
+	texture = "tex:Minimalist", healthColor = "class", bgAlpha = 1, powerMode = "all", powerH = 4,
+	fadeOut = 0.4, showRole = true, showDps = false,
 	-- text: name
-	nameFont = "standard", nameSize = 10, nameOutline = "none", nameShadow = true, nameAnchor = "CENTER",
-	nameX = 0, nameY = 3, nameColor = "white", nameCustom = { 1, 1, 1 },
+	nameFont = "standard", nameSize = 12, nameOutline = "none", nameShadow = true, nameAnchor = "TOP",
+	nameX = 0, nameY = -1, nameColor = "white", nameCustom = { 1, 1, 1 },
 	-- text: health / status
-	healthText = "none", infoFont = "standard", textSize = 9, infoOutline = "none", infoShadow = true,
-	infoAnchor = "BELOWNAME", infoX = 0, infoY = 0, infoColor = { 0.85, 0.85, 0.85 }, titleSize = 11,
+	healthText = "current", infoFont = "standard", textSize = 13, infoOutline = "none", infoShadow = true,
+	infoAnchor = "BOTTOMLEFT", infoX = 33, infoY = 11, infoColor = { 0.85, 0.85, 0.85 }, titleSize = 11,
 	-- text: status (dead / ghost / offline)
 	statusFont = "standard", statusSize = 9, statusOutline = "none", statusShadow = true,
 	statusAnchor = "CENTER", statusX = 0, statusY = 0, statusColor = { 0.85, 0.85, 0.85 },
 	rangeMode = "auto",
 	-- auras
-	buffMax = 3, buffSize = 11, buffOnlyMine = true, debuffMax = 3, debuffSize = 11,
-	dispelMax = 3, dispelSize = 12, showCooldown = true, showStacks = true, dispelGlow = true,
+	buffMax = 3, buffSize = 11, buffOnlyMine = true, debuffMax = 3, debuffSize = 19,
+	dispelMax = 3, dispelSize = 19, showCooldown = true, showStacks = true, dispelGlow = true,
 	stackSize = 0, auraAvoidPower = true,
 	buffAnchor = "BOTTOMRIGHT", buffGrow = "LEFT", buffX = 0, buffY = 0,
 	debuffAnchor = "BOTTOMLEFT", debuffGrow = "RIGHT", debuffX = 0, debuffY = 0,
@@ -99,7 +99,7 @@ for k in ([[scale posX posY layout orient frameW frameH spacing perColumn sortBy
 	showMarkers showLeader showReady showAggro showSelection iconSize]]):gmatch("%S+") do ns.SCOPED[k] = true end
 
 -- where the party profile starts differently from the raid one
-ns.PARTY_DEFAULTS = { posY = 300, powerMode = "all" }
+ns.PARTY_DEFAULTS = { buffSize = 17, debuffSize = 24, dispelSize = 20, fadeOut = 0.55, frameH = 49, frameW = 160, healthText = "percent", iconSize = 18, infoAnchor = "BELOWNAME", infoX = 0, infoY = 0, layout = "groups", nameColor = "custom", nameSize = 14, perColumn = 5, posY = 300, showDps = true, sortBy = "GROUP", textSize = 14 }
 
 local DB
 function ns.Get(k, ctx)

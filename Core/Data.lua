@@ -101,11 +101,17 @@ function D.QueryFlags(unit, d)
 		local _, rank = GetRaidRosterInfo(idx + 1)
 		d.leader = rank == 2
 		d.assist = rank == 1
+		d.guide = false
 	else
-		d.leader = UnitIsPartyLeader(unit) and true or false
+		-- Party: the real leader is the one GetPartyLeaderIndex() points at (0 = player).
+		-- Some servers also report UnitIsPartyLeader for a second player (the "guide" flag
+		-- of a Dungeon Finder group): that one gets the green flag, and only if he is not the leader.
+		local pidx = (unit == "player") and 0 or tonumber(unit:match("^party(%d)$") or "")
+		local real = pidx ~= nil and GetPartyLeaderIndex and GetPartyLeaderIndex() == pidx
+		if pidx == nil then real = UnitIsPartyLeader(unit) and true or false end
+		d.leader = real and true or false
+		d.guide = (not d.leader) and UnitIsPartyLeader(unit) and HasLFGRestrictions and HasLFGRestrictions() and true or false
 	end
-	-- in a Dungeon Finder group the leader is shown as the green "guide" flag, not the crown
-	d.guide = d.leader and HasLFGRestrictions and HasLFGRestrictions() and true or false
 end
 
 ---------------------------------------------------------------- auras
