@@ -53,7 +53,7 @@ end)
 ns.DEFAULTS = {
 	-- general
 	enabled = true, partyStyle = true, hideBlizzParty = true, showSolo = false,
-	showManager = true, locked = false, scale = 1, posX = 60, posY = 520, showUnitBorder = true,
+	showManager = true, locked = false, pullTime = 10, hiddenGroups = "", scale = 1, posX = 60, posY = 520, showUnitBorder = true,
 	-- layout
 	layout = "combined", orient = "vertical", frameW = 102, frameH = 46, spacing = 1,
 	perColumn = 10, sortBy = "ROLE", partySort = "ROLE", style = "default", showTitles = true, showPanel = false, panelAlpha = 0.6,
@@ -64,7 +64,7 @@ ns.DEFAULTS = {
 	nameFont = "standard", nameSize = 12, nameOutline = "none", nameShadow = true, nameAnchor = "TOP",
 	nameX = 0, nameY = -1, nameColor = "white", nameCustom = { 1, 1, 1 },
 	-- text: health / status
-	healthText = "current", infoFont = "standard", textSize = 13, infoOutline = "none", infoShadow = true,
+	healthText = "current", healthFull = false, infoFont = "standard", textSize = 13, infoOutline = "none", infoShadow = true,
 	infoAnchor = "BOTTOMLEFT", infoX = 33, infoY = 11, infoColor = { 0.85, 0.85, 0.85 }, titleSize = 11,
 	-- text: status (dead / ghost / offline)
 	statusFont = "standard", statusSize = 9, statusOutline = "none", statusShadow = true,
@@ -92,7 +92,7 @@ ns.SCOPED = {}
 for k in ([[scale posX posY layout orient frameW frameH spacing perColumn sortBy style showTitles showPanel panelAlpha showUnitBorder
 	texture healthColor bgAlpha powerMode powerH fadeOut showRole showDps
 	nameFont nameSize nameOutline nameShadow nameAnchor nameX nameY nameColor nameCustom
-	healthText infoFont textSize infoOutline infoShadow infoAnchor infoX infoY infoColor titleSize
+	healthText healthFull infoFont textSize infoOutline infoShadow infoAnchor infoX infoY infoColor titleSize
 	statusFont statusSize statusOutline statusShadow statusAnchor statusX statusY statusColor
 	stackSize auraAvoidPower buffAnchor buffGrow buffX buffY debuffAnchor debuffGrow debuffX debuffY dispelAnchor dispelGrow dispelX dispelY
 	buffMax buffSize buffOnlyMine debuffMax debuffSize dispelMax dispelSize showCooldown showStacks dispelGlow

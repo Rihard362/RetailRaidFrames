@@ -11,17 +11,23 @@ S.default = {
 	edge = { 0, 0, 0, 1 }, sel = { 1, 1, 1, 1 },
 	panelBg = { 0, 0, 0 }, panelEdge = { 0, 0, 0, 0.9 },
 	mgrBg = { 0.07, 0.07, 0.1, 0.95 }, mgrEdge = { 0, 0, 0, 1 },
+	mgrBtn = { 0.15, 0.17, 0.23, 1 }, mgrBtnHover = { 0.22, 0.26, 0.35, 1 }, mgrBtnOn = { 0.12, 0.72, 0.96, 1 },
+	mgrText = { 0.95, 0.96, 0.99 }, mgrDim = { 0.60, 0.65, 0.76 }, mgrTitle = { 0.12, 0.72, 0.96 },
 }
 S.dragonui_retail = {
 	edge = { 0.30, 0.30, 0.34, 1 }, sel = { 1, 0.82, 0, 1 },
 	panelBg = { 0.06, 0.06, 0.07 }, panelEdge = { 0.45, 0.45, 0.50, 1 },
 	mgrBg = { 0.09, 0.09, 0.10, 0.96 }, mgrEdge = { 0.45, 0.45, 0.50, 1 },
+	mgrBtn = { 0.17, 0.17, 0.19, 1 }, mgrBtnHover = { 0.27, 0.27, 0.30, 1 }, mgrBtnOn = { 1, 0.82, 0, 1 },
+	mgrText = { 0.92, 0.92, 0.92 }, mgrDim = { 0.62, 0.62, 0.65 }, mgrTitle = { 1, 0.82, 0 }, mgrFont = "dragonui",
 	preset = { texture = "raid", nameFont = "dragonui", infoFont = "dragonui", nameOutline = "none", nameShadow = true },
 }
 S.dragonui_forever = {
 	edge = { 0.62, 0.47, 0.18, 1 }, sel = { 1, 0.9, 0.4, 1 },
 	panelBg = { 0.12, 0.118, 0.13 }, panelEdge = { 0.62, 0.47, 0.18, 1 },
 	mgrBg = { 0.1216, 0.1176, 0.1294, 0.96 }, mgrEdge = { 0.62, 0.47, 0.18, 1 },
+	mgrBtn = { 0.20, 0.18, 0.16, 1 }, mgrBtnHover = { 0.32, 0.27, 0.19, 1 }, mgrBtnOn = { 0.85, 0.66, 0.25, 1 },
+	mgrText = { 0.96, 0.93, 0.84 }, mgrDim = { 0.70, 0.63, 0.48 }, mgrTitle = { 1, 0.9, 0.4 }, mgrFont = "dragonui",
 	preset = { texture = "blizzard", nameFont = "dragonui", infoFont = "dragonui", nameOutline = "none", nameShadow = true },
 }
 

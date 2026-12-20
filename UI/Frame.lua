@@ -450,8 +450,8 @@ function F.PaintHealth(btn, d)
 	elseif mode == "percent" then text = math.floor(d.hp / d.hpmax * 100 + 0.5) .. "%"
 	elseif mode == "deficit" then
 		local def = d.hpmax - d.hp
-		text = def > 0 and ("-" .. Abbrev(def)) or ""
-	elseif mode == "current" then text = Abbrev(d.hp) end
+		text = def > 0 and ("-" .. (G(btn, "healthFull") and tostring(def) or Abbrev(def))) or ""
+	elseif mode == "current" then text = G(btn, "healthFull") and tostring(d.hp) or Abbrev(d.hp) end
 	btn.hpText:SetText(text)
 	local ic = G(btn, "infoColor")
 	btn.hpText:SetTextColor(ic[1], ic[2], ic[3])

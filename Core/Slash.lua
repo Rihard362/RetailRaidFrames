@@ -15,6 +15,8 @@ SlashCmdList["RETAILRAIDFRAMES"] = function(msg)
 	elseif msg == "lock" then
 		ns.Set("locked", not ns.Get("locked"))
 		say(ns.Get("locked") and L["Frames locked."] or L["Frames unlocked."])
+	elseif msg == "pull" or msg:match("^pull%s+%d+$") then
+		ns.Manager.StartPull(tonumber(msg:match("%d+")))
 	elseif msg == "reset" then
 		ns.Set("posX", ns.DEFAULTS.posX, "raid"); ns.Set("posY", ns.DEFAULTS.posY, "raid")
 		ns.Set("posX", ns.PARTY_DEFAULTS.posX or ns.DEFAULTS.posX, "party"); ns.Set("posY", ns.PARTY_DEFAULTS.posY or ns.DEFAULTS.posY, "party")
@@ -44,6 +46,6 @@ SlashCmdList["RETAILRAIDFRAMES"] = function(msg)
 			end
 		end
 	else
-		say("/rrf, /rrf test, /rrf lock, /rrf reset")
+		say("/rrf, /rrf test, /rrf lock, /rrf pull [s], /rrf reset")
 	end
 end

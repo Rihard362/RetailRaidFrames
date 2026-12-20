@@ -1,10 +1,10 @@
 ## Interface: 30300
 ## Title: |cff1fb8f5Retail|r |cfff2f4fcRaid Frames|r
 ## Title-ruRU: |cff1fb8f5Retail|r |cfff2f4fcRaid Frames|r
-## Notes: |cfff2f4fcRaid frames from modern WoW for 3.3.5a.|r|n|cff9aa3b8Author:|r Rihard|n|cff9aa3b8Version:|r |cff1fb8f50.6.0|r
-## Notes-ruRU: |cfff2f4fcРейд-фреймы из современного WoW для 3.3.5a.|r|n|cff9aa3b8Автор:|r Rihard|n|cff9aa3b8Версия:|r |cff1fb8f50.6.0|r
+## Notes: |cfff2f4fcRaid frames from modern WoW for 3.3.5a.|r|n|cff9aa3b8Author:|r Rihard|n|cff9aa3b8Version:|r |cff1fb8f50.7.0|r
+## Notes-ruRU: |cfff2f4fcРейд-фреймы из современного WoW для 3.3.5a.|r|n|cff9aa3b8Автор:|r Rihard|n|cff9aa3b8Версия:|r |cff1fb8f50.7.0|r
 ## Author: Rihard
-## Version: 0.6.0
+## Version: 0.7.0
 ## SavedVariables: RetailRaidFramesDB
 ## OptionalDeps: LibSharedMedia-3.0, Clique, DragonUI
 
@@ -16,6 +16,7 @@ Core\Mock.lua
 UI\Frame.lua
 UI\Template.xml
 UI\Layout.lua
+UI\Manager.lua
 UI\Widgets.lua
 UI\Settings.lua
 Core\Slash.lua

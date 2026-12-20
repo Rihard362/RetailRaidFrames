@@ -6,6 +6,7 @@ local Get, Set, L = ns.Get, ns.Set, ns.L
 
 local GROUP_GAP, TITLE_H = 4, 14
 local root, panel, realHolder, mockHolder, tab, mgr
+local framesHidden, ApplyHidden = false, nil
 local headers = { groups = {}, combined = nil, party = nil }
 local titles = {}
 local mockButtons = {}
@@ -27,6 +28,44 @@ local function Pad(scope)
 	return Get("showPanel", scope) and 3 or 0
 end
 
+---------------------------------------------------------------- group filter (raid manager buttons 1-8)
+-- hiddenGroups is a string of the hidden group numbers, for example "38"
+function Lo.GroupShown(g)
+	local hidden = Get("hiddenGroups") or ""
+	return not hidden:find(tostring(g), 1, true)
+end
+local function SetHiddenGroups(hidden)
+	local t = {}
+	for g = 1, 8 do if hidden[g] then t[#t + 1] = g end end
+	Set("hiddenGroups", table.concat(t))
+end
+function Lo.ToggleGroup(g)
+	local hidden = {}
+	for k = 1, 8 do hidden[k] = not Lo.GroupShown(k) end
+	hidden[g] = not hidden[g]
+	SetHiddenGroups(hidden)
+end
+-- only this group; the same click again shows everything
+function Lo.OnlyGroup(g)
+	local only = true
+	for k = 1, 8 do
+		if (k == g) ~= Lo.GroupShown(k) then only = false end
+	end
+	local hidden = {}
+	for k = 1, 8 do hidden[k] = (not only) and k ~= g end
+	SetHiddenGroups(hidden)
+end
+-- display position of a group: hidden groups do not leave a gap
+local function Slot(g)
+	local n = 0
+	for k = 1, g do if Lo.GroupShown(k) then n = n + 1 end end
+	return n
+end
+local function AnyGroupShown()
+	for k = 1, 8 do if Lo.GroupShown(k) then return true end end
+	return false
+end
+
 -- position (relative to content top-left) of unit slot i in a flowing grid
 local function SlotCombined(i, per, vertical, w, h, sp)
 	local col, row
@@ -36,6 +75,7 @@ local function SlotCombined(i, per, vertical, w, h, sp)
 end
 
 local function GroupOrigin(g, vertical, w, h, sp, titleH)
+	g = Slot(g)
 	if vertical then return (g - 1) * (w + sp + GROUP_GAP), -titleH end
 	return 0, -((g - 1) * (titleH + h + GROUP_GAP) + titleH)
 end
@@ -48,21 +88,30 @@ local function Context()
 		if Get("mockKind") == "party" then return { kind = "party", scope = "party", n = math.min(n, 5), mock = true } end
 		if Get("layout", "raid") == "groups" then
 			local counts = {}
-			for _, e in ipairs(ns.Mock.list) do counts[e.group] = (counts[e.group] or 0) + 1 end
+			for _, e in ipairs(ns.Mock.list) do
+				if Lo.GroupShown(e.group) then counts[e.group] = (counts[e.group] or 0) + 1 end
+			end
 			return { kind = "groups", scope = "raid", counts = counts, mock = true }
 		end
-		return { kind = "combined", scope = "raid", n = n, mock = true }
+		local shown = 0
+		for _, e in ipairs(ns.Mock.list) do if Lo.GroupShown(e.group) then shown = shown + 1 end end
+		return { kind = "combined", scope = "raid", n = shown, mock = true }
 	end
 	if raidSize() > 0 then
 		if Get("layout", "raid") == "groups" then
 			local counts = {}
 			for i = 1, raidSize() do
 				local _, _, sub = GetRaidRosterInfo(i)
-				if sub then counts[sub] = (counts[sub] or 0) + 1 end
+				if sub and Lo.GroupShown(sub) then counts[sub] = (counts[sub] or 0) + 1 end
 			end
 			return { kind = "groups", scope = "raid", counts = counts }
 		end
-		return { kind = "combined", scope = "raid", n = raidSize() }
+		local shown = 0
+		for i = 1, raidSize() do
+			local _, _, sub = GetRaidRosterInfo(i)
+			if not sub or Lo.GroupShown(sub) then shown = shown + 1 end
+		end
+		return { kind = "combined", scope = "raid", n = shown }
 	end
 	if Get("partyStyle") and (partySize() > 0 or Get("showSolo")) then
 		return { kind = "party", scope = "party", n = partySize() + 1 }
@@ -76,7 +125,7 @@ local function Extent(ctx)
 		local titleH = Get("showTitles", "raid") and TITLE_H or 0
 		local maxG, maxC = 1, 1
 		for g, c in pairs(ctx.counts) do
-			if c > 0 then maxG = math.max(maxG, g); maxC = math.max(maxC, c) end
+			if c > 0 then maxG = math.max(maxG, Slot(g)); maxC = math.max(maxC, c) end
 		end
 		if vertical then
 			return maxG * w + (maxG - 1) * (sp + GROUP_GAP), titleH + maxC * h + (maxC - 1) * sp
@@ -185,7 +234,9 @@ end
 
 local function SortAttrs(h)
 	local by = Get("sortBy", "raid")
-	h:SetAttribute("groupFilter", "1,2,3,4,5,6,7,8")
+	local shown = {}
+	for g = 1, 8 do if Lo.GroupShown(g) then shown[#shown + 1] = g end end
+	h:SetAttribute("groupFilter", #shown > 0 and table.concat(shown, ",") or "1,2,3,4,5,6,7,8")
 	if by == "CLASS" then
 		h:SetAttribute("groupBy", "CLASS")
 		h:SetAttribute("groupingOrder", table.concat(CLASS_SORT_ORDER or {}, ","))
@@ -255,7 +306,7 @@ function Lo.ApplyReal()
 			hd:SetAttribute("sortMethod", "INDEX")
 			hd:SetAttribute("unitsPerColumn", 5)
 			hd:SetAttribute("maxColumns", 1)
-			hd:SetAttribute("showRaid", enabled and mode == "groups" or false)
+			hd:SetAttribute("showRaid", enabled and mode == "groups" and Lo.GroupShown(g) or false)
 			local gx, gy = GroupOrigin(g, vertical, w, h, sp, titleH)
 			hd:ClearAllPoints()
 			hd:SetPoint("TOPLEFT", root, "TOPLEFT", pad + gx, -pad + gy)
@@ -267,7 +318,7 @@ function Lo.ApplyReal()
 		SortAttrs(cb)
 		cb:SetAttribute("unitsPerColumn", per)
 		cb:SetAttribute("maxColumns", math.ceil(40 / per))
-		cb:SetAttribute("showRaid", enabled and mode == "combined" or false)
+		cb:SetAttribute("showRaid", enabled and mode == "combined" and AnyGroupShown() or false)
 		cb:ClearAllPoints()
 		cb:SetPoint("TOPLEFT", root, "TOPLEFT", pad, -pad)
 		ResizeChildren(cb, w, h)
@@ -375,9 +426,15 @@ function Lo.ApplyMock()
 	local perGroup = {}
 	mockHolder:Show()
 	realHolder:SetAlpha(0)
-	for i, data in ipairs(list) do
+	-- players of hidden groups are not drawn (raid only)
+	local vis = {}
+	for idx, data in ipairs(list) do
+		if ctx.kind == "party" or Lo.GroupShown(data.group) then vis[#vis + 1] = { data = data, idx = idx } end
+	end
+	for i, v in ipairs(vis) do
+		local data = v.data
 		local b = MockButton(i)
-		b.index = i
+		b.index = v.idx
 		b.mock = data
 		b.ctx = scope
 		local x, y
@@ -398,7 +455,7 @@ function Lo.ApplyMock()
 		ns.Frame.UpdateAll(b)
 		b:Show()
 	end
-	for i = #list + 1, #mockButtons do
+	for i = #vis + 1, #mockButtons do
 		mockButtons[i].mock = nil
 		mockButtons[i]:Hide()
 	end
@@ -452,6 +509,7 @@ function Lo.UpdateSize()
 			fs:Hide()
 		end
 	end
+	if ApplyHidden then ApplyHidden() end
 end
 
 function Lo.ApplyAll()
@@ -462,18 +520,37 @@ function Lo.ApplyAll()
 	Lo.UpdateSize()
 	Lo.ApplyMock()
 	Lo.UpdateManager()
+	if ApplyHidden then ApplyHidden() end
+end
+
+---------------------------------------------------------------- state used by the manager panel
+function Lo.Scope() return activeScope end
+function Lo.IsRaidContext()
+	local k = Context().kind
+	return k == "groups" or k == "combined"
+end
+function Lo.FramesHidden() return framesHidden end
+ApplyHidden = function()
+	if not root then return end
+	if framesHidden then
+		panel:Hide()
+		for g = 1, 8 do titles[g]:Hide() end
+	end
+	if InCombat() then pending = true return end
+	if framesHidden then
+		realHolder:Hide(); mockHolder:Hide()
+	else
+		realHolder:Show()
+		if Get("mockEnabled") and #ns.Mock.list > 0 then mockHolder:Show() end
+	end
+end
+function Lo.ToggleFramesHidden()
+	framesHidden = not framesHidden
+	ApplyHidden()
+	if ns.Manager.Frame() then ns.Manager.Update() end
 end
 
 ---------------------------------------------------------------- manager tab (left edge, like the retail raid manager)
-local function ManagerButton(text, onClick, y)
-	local b = CreateFrame("Button", nil, mgr, "UIPanelButtonTemplate")
-	b:SetWidth(124); b:SetHeight(22)
-	b:SetPoint("TOP", mgr, "TOP", 0, y)
-	b:SetText(text)
-	b:SetScript("OnClick", onClick)
-	return b
-end
-
 local function BuildManager()
 	tab = CreateFrame("Button", "RetailRaidFramesTab", root)
 	tab:SetWidth(14); tab:SetHeight(60)
@@ -483,9 +560,11 @@ local function BuildManager()
 	tab:SetBackdropBorderColor(0, 0, 0, 1)
 	tab.rrfRestyle = function()
 		local st = ns.StyleOf(activeScope or "raid")
+		tab:SetBackdropColor(st.mgrBg[1], st.mgrBg[2], st.mgrBg[3], 0.95)
 		tab:SetBackdropBorderColor(st.mgrEdge[1], st.mgrEdge[2], st.mgrEdge[3], st.mgrEdge[4])
-		mgr:SetBackdropColor(st.mgrBg[1], st.mgrBg[2], st.mgrBg[3], st.mgrBg[4])
-		mgr:SetBackdropBorderColor(st.mgrEdge[1], st.mgrEdge[2], st.mgrEdge[3], st.mgrEdge[4])
+		local c = st.mgrTitle or { 0.12, 0.72, 0.96 }
+		tab.arrow:SetTextColor(c[1], c[2], c[3])
+		if mgr then ns.Manager.Restyle() end
 	end
 	tab.arrow = tab:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	tab.arrow:SetPoint("CENTER", 0, 0)
@@ -503,6 +582,7 @@ local function BuildManager()
 	end)
 	tab:SetScript("OnClick", function()
 		if mgr:IsShown() then mgr:Hide(); tab.arrow:SetText(">") return end
+		tab.rrfRestyle()
 		-- open to the left of the tab, or to the right of the frames if there is no room on screen
 		mgr:ClearAllPoints()
 		local left = tab:GetLeft() or 0
@@ -522,26 +602,16 @@ local function BuildManager()
 	end)
 	tab:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-	mgr = CreateFrame("Frame", nil, root)
-	mgr:SetWidth(138); mgr:SetHeight(120)
+	mgr = ns.Manager.Create(root)
 	mgr:SetPoint("TOPRIGHT", tab, "TOPLEFT", -1, 0)
-	mgr:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-	mgr:SetBackdropColor(0.07, 0.07, 0.1, 0.95)
-	mgr:SetBackdropBorderColor(0, 0, 0, 1)
-	mgr:Hide()
-	ManagerButton(L["Ready check"], function() if DoReadyCheck then DoReadyCheck() end end, -8)
-	ManagerButton(L["Role check"], function() if InitiateRolePoll then InitiateRolePoll() end end, -34)
-	ManagerButton(L["Settings"], function() ns.OpenSettings() end, -60)
-	mgr.lock = ManagerButton("", function()
-		Set("locked", not Get("locked"))
-	end, -86)
+	tab.rrfRestyle()
 end
 
 function Lo.UpdateManager()
 	if not tab then return end
 	-- no group and no test players: nothing to manage, keep the tab hidden
 	if Get("showManager") and Context().kind ~= "none" and Get("enabled") then tab:Show() else tab:Hide(); mgr:Hide(); tab.arrow:SetText(">") end
-	mgr.lock:SetText(Get("locked") and L["Unlock frames"] or L["Lock frames"])
+	if mgr:IsShown() then ns.Manager.Update() end
 end
 
 ---------------------------------------------------------------- hide Blizzard party frames
