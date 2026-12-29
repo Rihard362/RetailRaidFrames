@@ -211,6 +211,11 @@ local function Defs(ctx)
 			check("mockSim", L["Simulate damage (live)"]),
 			note(L["Left click a test player: target border. Right click: menu to change its state. Hover icons for tooltips."]),
 		} },
+		{ id = "experimental", title = L["Experimental"], icon = "nav_experimental", desc = L["Options that change how often the frames update. Off by default."], rows = {
+			header(L["Performance"]),
+			check("perfMode", L["Performance mode"], L["Updates the frames in bigger steps (up to 0.1 s later), checks the range less often and hides the cooldown spirals on the aura icons. Helps in raids of 25-40 players on a weak computer."]),
+			note(L["Experimental: bars and icons react a little later. Turn it off if you notice it."]),
+		} },
 		{ id = "about", title = L["About"], icon = "nav_about", desc = "", rows = {
 			header("Retail Raid Frames"),
 			note(L["Raid frames from modern WoW for 3.3.5a."]),
@@ -338,7 +343,7 @@ end
 
 ---------------------------------------------------------------- window
 local NAV_GROUPS = {
-	{ label = "common", items = { "general", "test", "about" } },
+	{ label = "common", items = { "general", "test", "experimental", "about" } },
 	{ label = "profile", items = { "layout", "appearance", "text", "auras", "indicators" } },
 }
 

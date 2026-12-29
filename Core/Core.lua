@@ -53,6 +53,7 @@ end)
 ns.DEFAULTS = {
 	-- general
 	enabled = true, partyStyle = true, hideBlizzParty = true, showSolo = false,
+	perfMode = false, -- experimental: fewer, bigger update steps
 	showManager = true, locked = false, pullTime = 10, hiddenGroups = "", scale = 1, posX = 60, posY = 520, showUnitBorder = true,
 	-- layout
 	layout = "combined", orient = "vertical", frameW = 102, frameH = 46, spacing = 1,

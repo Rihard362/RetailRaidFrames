@@ -88,9 +88,14 @@ function D.QueryRange(unit, d)
 	end
 end
 
+-- small queries: events that change one thing ask for that thing only
+function D.QueryThreat(unit, d)
+	d.threat = UnitThreatSituation and UnitThreatSituation(unit) or 0
+end
+
 function D.QueryFlags(unit, d)
 	d.role = Role(unit)
-	d.threat = UnitThreatSituation and UnitThreatSituation(unit) or 0
+	D.QueryThreat(unit, d)
 	d.selected = UnitIsUnit(unit, "target") and true or false
 	d.marker = GetRaidTargetIndex(unit)
 	local status = GetReadyCheckStatus and GetReadyCheckStatus(unit)
@@ -122,7 +127,8 @@ local function slot(list, n)
 end
 
 -- d.buffs / d.dispels / d.debuffs: arrays with .n = number of valid entries
-function D.QueryAuras(unit, d, ctx)
+-- cfg: the settings cache of the button (buffMax, buffOnlyMine, debuffMax, dispelMax, dispelGlow)
+function D.QueryAuras(unit, d, cfg)
 	d.buffs = d.buffs or { n = 0 }
 	d.dispels = d.dispels or { n = 0 }
 	d.debuffs = d.debuffs or { n = 0 }
@@ -130,7 +136,7 @@ function D.QueryAuras(unit, d, ctx)
 	buffs.n, dispels.n, debuffs.n = 0, 0, 0
 	d.dispelType = nil
 
-	local maxB, onlyMine = Get("buffMax", ctx), Get("buffOnlyMine", ctx)
+	local maxB, onlyMine = cfg.buffMax, cfg.buffOnlyMine
 	if maxB > 0 then
 		for i = 1, 40 do
 			local name, _, icon, count, _, dur, exp, caster = UnitBuff(unit, i)
@@ -145,8 +151,10 @@ function D.QueryAuras(unit, d, ctx)
 		end
 	end
 
-	local maxD, maxX = Get("debuffMax", ctx), Get("dispelMax", ctx)
-	for i = 1, 40 do
+	local maxD, maxX = cfg.debuffMax, cfg.dispelMax
+	local wantType = cfg.dispelGlow
+	-- nothing is shown from the debuffs: no need to walk through them
+	for i = 1, ((maxD > 0 or maxX > 0 or wantType) and 40 or 0) do
 		local name, _, icon, count, btype, dur, exp = UnitDebuff(unit, i)
 		if not name then break end
 		if btype and not d.dispelType then d.dispelType = btype end
@@ -158,7 +166,7 @@ function D.QueryAuras(unit, d, ctx)
 			e.icon, e.count, e.dur, e.exp, e.btype, e.index = icon, count, dur, exp, btype, i
 			list.n = n
 		end
-		if dispels.n >= maxX and debuffs.n >= maxD and d.dispelType then break end
+		if dispels.n >= maxX and debuffs.n >= maxD and (d.dispelType or not wantType) then break end
 	end
 end
 

@@ -663,21 +663,30 @@ local function RefreshHeaders()
 end
 
 local delayed
+local applyRoster
 local delayFrame = CreateFrame("Frame")
 delayFrame:SetScript("OnUpdate", function(self, dt)
 	if not delayed then return end
 	delayed = delayed - dt
 	if delayed <= 0 then
 		delayed = nil
-		if root then Lo.UpdateSize(); RefreshHeaders() end
+		if root then applyRoster() end
 	end
 end)
 
-local function rosterChanged()
-	if not root then return end
+local lastRoster = 0
+applyRoster = function()
 	if not InCombat() and headers.party then PartySortAttrs(headers.party) end
 	Lo.UpdateSize()
 	RefreshHeaders()
+	lastRoster = GetTime()
+end
+
+-- A raid that forms (or a zone change) sends dozens of roster events in a row. The first one is handled
+-- at once; the others only restart a short timer, so the secure headers are rebuilt once at the end.
+local function rosterChanged()
+	if not root then return end
+	if GetTime() - lastRoster >= 0.3 then applyRoster() end
 	-- counts are sometimes not final during the first event of an invite: check again shortly
 	delayed = 0.5
 end
@@ -685,7 +694,15 @@ ns.Event("RAID_ROSTER_UPDATE", rosterChanged)
 ns.Event("PARTY_MEMBERS_CHANGED", rosterChanged)
 ns.Event("PLAYER_ENTERING_WORLD", rosterChanged)
 ns.Event("PLAYER_ROLES_ASSIGNED", rosterChanged)
-ns.Event("UNIT_NAME_UPDATE", function() if root then rosterChanged() end end)
+-- a name that arrives late only matters for the sorting by name; the frames repaint the name themselves
+ns.Event("UNIT_NAME_UPDATE", function(_, unit)
+	if not root or not unit then return end
+	if not (unit == "player" or unit:find("^raid%d") or unit:find("^party%d")) then return end
+	local by = Get("sortBy", "raid")
+	if by == "NAME" or by == "CLASS" or Get("partySort", "party") == "NAME" then
+		delayed = delayed or 0.5
+	end
+end)
 ns.Event("PLAYER_REGEN_ENABLED", function()
 	if pending then pending = false; Lo.ApplyAll(); Lo.HideBlizzard(); RefreshHeaders() end
 end)
